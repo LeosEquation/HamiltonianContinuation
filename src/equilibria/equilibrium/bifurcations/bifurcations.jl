@@ -1,7 +1,13 @@
-# struct EquilibriumBifurcations
-#     lp::Vector{LimitPoint{U}}
-#     bp::Vector{BranchPoint{U}}
-# end
+struct EquilibriumBifurcations
+    limit_point_workspace::LimitPointWorkspace{U}
+    branch_point_workspace::BranchPointWorkspace{U}
+end
+
+struct LimitPointBifurcation{U}
+    limit_point::LimitPoint{U}
+    test::Vector{U}
+    state::BifurcationState{U}
+end
 
 function croos_bifurcation()
 

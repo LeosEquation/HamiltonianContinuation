@@ -22,12 +22,9 @@ a continuation process.
 The concrete Taylor expansions depend on the continuation method and
 the problem definition.
 """
-struct TaylorWorkspace{U<:Real,N}
-    x_jet_1::Vector{TaylorN{U}}
-    dx_jet_1::Vector{TaylorN{U}}
-    x_jet_2::Vector{TaylorN{U}}
-    dx_jet_2::Vector{TaylorN{U}}
-    ordtup::Matrix{NTuple{N,Int}}
+struct TaylorWorkspace{U<:Real}
+    x_jet::Vector{TaylorN{U}}
+    dx_jet::Vector{TaylorN{U}}
 end
 
 """
@@ -63,18 +60,14 @@ the corresponding second-order derivative multi-indices.
 """
 function build_taylor_workspace(
     problem::P,
-    space::JetSpace
+    space::JetSpace,
+    order::Int
 ) where {P<:AbstractProblem}
 
     (; f!, x_ini, params, t0) = problem
 
     U = eltype(x_ini)
     n = length(x_ini)
-
-    ordtup = [
-        ntuple(k -> count(==(k), (i, j)), n)
-        for i in 1:n, j in 1:n
-    ]
 
     # Validate the Taylor space
     space.num_vars == n ||
@@ -88,28 +81,21 @@ function build_taylor_workspace(
         ))
 
     # Build first- and second-order Taylor variables
-    x_jet_1 = variables(U, space; order=1)
-    x_jet_2 = variables(U, space; order=2)
+    x_jet = variables(U, space; order=order)
 
     # Set the initial conditions
     for i in eachindex(x_ini)
-        constant_term!(x_jet_1[i], x_ini[i])
-        constant_term!(x_jet_2[i], x_ini[i])
+        constant_term!(x_jet[i], x_ini[i])
     end
 
     # Allocate the corresponding vector fields
-    dx_jet_1 = zero.(x_jet_1)
-    dx_jet_2 = zero.(x_jet_2)
+    dx_jet = zero.(x_jet)
 
     # Evaluate the vector field
-    f!(dx_jet_1, x_jet_1, params, t0)
-    f!(dx_jet_2, x_jet_2, params, t0)
+    f!(dx_jet, x_jet, params, t0)
 
     return TaylorWorkspace(
-        x_jet_1,
-        dx_jet_1,
-        x_jet_2,
-        dx_jet_2,
-        ordtup
+        x_jet,
+        dx_jet
     )
 end

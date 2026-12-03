@@ -65,7 +65,7 @@ function build_continuation_workspace(
 
     branch = build_branch(C, phase_space, problem, options)
 
-    bifurcations = build_bifurcations(C, problem)
+    bifurcations = build_bifurcations(C, state, problem)
 
     Δs_current = copy(Δs)
 
