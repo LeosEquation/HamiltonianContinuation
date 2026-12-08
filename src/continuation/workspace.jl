@@ -57,7 +57,7 @@ function build_continuation_workspace(
 
     (; Δs, maxsteps) = options
 
-    taylor = build_taylor_workspace(problem, space)
+    taylor = build_taylor_workspace(problem, space, 1)
 
     phase_space = build_phase_space(C, taylor, problem)
 
